@@ -19,43 +19,55 @@ describe('TaskApplicationService', () => {
     service = module.get(TaskApplicationService);
   });
 
-  it('creates and lists tasks with filters', async () => {
-    const first = await service.create({ title: 'First task' });
-    await service.create({ title: 'Second task', status: TaskStatus.InProgress });
+  it('creates and lists tasks with filters', () => {
+    const first = service.create({
+      title: 'First task',
+      description: 'My Description',
+    });
+    service.create({
+      title: 'Second task',
+      description: 'My second Description',
+      status: TaskStatus.InProgress,
+    });
 
-    const all = await service.list();
+    const all = service.list();
     expect(all).toHaveLength(2);
 
-    const inProgress = await service.list({ status: TaskStatus.InProgress });
+    const inProgress = service.list({ status: TaskStatus.InProgress });
     expect(inProgress).toHaveLength(1);
     expect(inProgress[0].id).not.toEqual(first.id);
   });
 
-  it('updates, assigns, and unassigns people', async () => {
-    const task = await service.create({ title: 'Needs assignee' });
+  it('updates, assigns, and unassigns people', () => {
+    const task = service.create({
+      title: 'Needs assignee',
+      description: 'My Description',
+    });
 
-    const updated = await service.update({
+    const updated = service.update({
       taskId: task.id,
       updates: { status: TaskStatus.InProgress, description: 'doing work' },
     });
-
     expect(updated.status).toBe(TaskStatus.InProgress);
     expect(updated.description).toBe('doing work');
 
-    const withAssignee = await service.assign({
+    const withAssignee = service.assign({
       taskId: task.id,
       person: { name: 'Alex', email: 'alex@example.com' },
     });
 
     expect(withAssignee.assignees).toHaveLength(1);
 
-    const afterUnassign = await service.unassign(task.id, withAssignee.assignees[0].id);
+    const afterUnassign = service.unassign(
+      task.id,
+      withAssignee.assignees[0].id,
+    );
     expect(afterUnassign.assignees).toHaveLength(0);
   });
 
-  it('throws when updating missing tasks', async () => {
-    await expect(
+  it('throws when updating missing tasks', () => {
+    expect(() =>
       service.update({ taskId: 'missing', updates: { title: 'nope' } }),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    ).toThrow(NotFoundException);
   });
 });

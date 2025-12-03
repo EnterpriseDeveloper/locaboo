@@ -3,7 +3,7 @@ import { TaskStatus } from '../domain/task-status.enum';
 
 export interface CreateTaskCommand {
   title: string;
-  description?: string;
+  description: string;
   status?: TaskStatus;
 }
 

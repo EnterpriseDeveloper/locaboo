@@ -24,17 +24,23 @@ export class TaskController {
   constructor(private readonly taskService: TaskApplicationService) {}
 
   @Get()
-  async list(@Query() query: TaskQueryDto) {
-    const tasks = await this.taskService.list({
+  list(@Query() query: TaskQueryDto) {
+    const tasks = this.taskService.list({
       status: query.status,
       assigneeId: query.assigneeId,
     });
     return tasks.map((task) => TaskPresenter.toHttp(task));
   }
 
+  @Get(':id')
+  getById(@Param('id') id: string) {
+    const task = this.taskService.find(id);
+    return TaskPresenter.toHttp(task);
+  }
+
   @Post()
-  async create(@Body() dto: CreateTaskDto) {
-    const task = await this.taskService.create({
+  create(@Body() dto: CreateTaskDto) {
+    const task = this.taskService.create({
       title: dto.title,
       description: dto.description,
       status: dto.status ?? TaskStatus.Todo,
@@ -43,8 +49,8 @@ export class TaskController {
   }
 
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdateTaskDto) {
-    const task = await this.taskService.update({
+  update(@Param('id') id: string, @Body() dto: UpdateTaskDto) {
+    const task = this.taskService.update({
       taskId: id,
       updates: {
         title: dto.title,
@@ -56,14 +62,14 @@ export class TaskController {
   }
 
   @Delete(':id')
-  async delete(@Param('id') id: string) {
-    await this.taskService.delete(id);
+  delete(@Param('id') id: string) {
+    this.taskService.delete(id);
     return { id };
   }
 
   @Post(':id/assignees')
-  async assign(@Param('id') id: string, @Body() dto: AssignPersonDto) {
-    const task = await this.taskService.assign({
+  assign(@Param('id') id: string, @Body() dto: AssignPersonDto) {
+    const task = this.taskService.assign({
       taskId: id,
       person: { id: dto.id, name: dto.name, email: dto.email },
     });
@@ -71,8 +77,8 @@ export class TaskController {
   }
 
   @Delete(':id/assignees/:personId')
-  async unassign(@Param('id') id: string, @Param('personId') personId: string) {
-    const task = await this.taskService.unassign(id, personId);
+  unassign(@Param('id') id: string, @Param('personId') personId: string) {
+    const task = this.taskService.unassign(id, personId);
     return TaskPresenter.toHttp(task);
   }
 }

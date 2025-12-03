@@ -16,56 +16,64 @@ export class TaskApplicationService {
     private readonly repository: TaskRepository,
   ) {}
 
-  async create(command: CreateTaskCommand): Promise<Task> {
+  create(command: CreateTaskCommand): Task {
     const task = Task.create({
       title: command.title,
       description: command.description,
       status: command.status,
     });
-    await this.repository.save(task);
+    this.repository.save(task);
     return task;
   }
 
-  async list(query?: TaskQuery): Promise<Task[]> {
+  list(query?: TaskQuery): Task[] {
     return this.repository.findAll(query);
   }
 
-  async update(command: UpdateTaskCommand): Promise<Task> {
-    const existing = await this.repository.findById(command.taskId);
+  find(taskId: string): Task {
+    const task = this.repository.findById(taskId);
+    if (!task) {
+      throw new NotFoundException(`Task ${taskId} not found`);
+    }
+    return task;
+  }
+
+  update(command: UpdateTaskCommand): Task {
+    const existing = this.repository.findById(command.taskId);
     if (!existing) {
       throw new NotFoundException(`Task ${command.taskId} not found`);
     }
     existing.update(command.updates);
-    await this.repository.save(existing);
+    this.repository.save(existing);
     return existing;
   }
 
-  async delete(taskId: string): Promise<void> {
-    const existing = await this.repository.findById(taskId);
+  delete(taskId: string): void {
+    const existing = this.repository.findById(taskId);
     if (!existing) {
       throw new NotFoundException(`Task ${taskId} not found`);
     }
-    await this.repository.delete(taskId);
+    this.repository.delete(taskId);
   }
 
-  async assign(command: AssignPersonCommand): Promise<Task> {
-    const task = await this.repository.findById(command.taskId);
+  assign(command: AssignPersonCommand): Task {
+    const task = this.repository.findById(command.taskId);
     if (!task) {
       throw new NotFoundException(`Task ${command.taskId} not found`);
     }
     const person = Person.create(command.person);
     task.assign(person);
-    await this.repository.save(task);
+    this.repository.save(task);
     return task;
   }
 
-  async unassign(taskId: string, personId: string): Promise<Task> {
-    const task = await this.repository.findById(taskId);
+  unassign(taskId: string, personId: string): Task {
+    const task = this.repository.findById(taskId);
     if (!task) {
       throw new NotFoundException(`Task ${taskId} not found`);
     }
     task.unassign(personId);
-    await this.repository.save(task);
+    this.repository.save(task);
     return task;
   }
 }
